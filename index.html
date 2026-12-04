@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>中医问诊单</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f5f5f5;color:#333;font-size:16px;line-height:1.6}
+.container{max-width:600px;margin:0 auto;padding:10px 12px}
+h1{text-align:center;font-size:20px;padding:15px 0 5px;color:#8B4513}
+.subtitle{text-align:center;font-size:13px;color:#999;margin-bottom:15px}
+.section{background:#fff;border-radius:8px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.section-title{font-size:15px;font-weight:700;color:#8B4513;border-left:4px solid #8B4513;padding-left:8px;margin-bottom:10px}
+label{display:block;margin-bottom:6px;font-size:14px}
+input[type=text],input[type=number],input[type=tel],textarea,select,input[type=file]{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:5px;font-size:15px;-webkit-appearance:none;appearance:none;background:#fff}
+textarea{resize:vertical;min-height:60px}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.checkbox-item{display:inline-flex;align-items:center;background:#f8f8f8;border:1px solid #e0e0e0;border-radius:15px;padding:5px 12px;font-size:13px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.checkbox-item input{display:none}
+.checkbox-item.checked{background:#8B4513;color:#fff;border-color:#8B4513}
+.checkbox-item span{color:#555}
+.checkbox-item.checked span{color:#fff}
+.radio-group{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.radio-item{display:inline-flex;align-items:center;background:#f8f8f8;border:1px solid #e0e0e0;border-radius:15px;padding:5px 14px;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.radio-item input{display:none}
+.radio-item.checked{background:#8B4513;color:#fff;border-color:#8B4513}
+.radio-item span{color:#555}
+.radio-item.checked span{color:#fff}
+.sub-label{font-size:12px;color:#888;margin:8px 0 4px}
+.photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-preview img{max-width:80px;max-height:80px;border-radius:5px;border:1px solid #ddd}
+.btn-group{position:sticky;bottom:0;background:#fff;border-top:1px solid #ddd;padding:10px 12px;display:flex;gap:8px;z-index:100;margin:0 -12px -10px}
+.btn{flex:1;padding:11px;text-align:center;border:none;border-radius:6px;font-size:15px;cursor:pointer}
+.btn-primary{background:#8B4513;color:#fff}
+.btn-secondary{background:#f0f0f0;color:#333}
+#summary{display:none;background:#fff;border-radius:8px;padding:15px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);white-space:pre-wrap;font-size:14px;line-height:1.8}
+#summary h3{color:#8B4513;margin-bottom:8px;font-size:16px}
+.hidden{display:none!important}
+.tip{font-size:12px;color:#e67e22;margin-top:6px}
+.foot{text-align:center;font-size:11px;color:#bbb;padding:12px 0 4px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>中医问诊单</h1>
+<p class="subtitle">请按近 1～2 周的实际情况填写，可多选</p>
+
+<form id="wzForm">
+
+<div class="section">
+<div class="section-title">基本信息</div>
+<label>姓名 <input type="text" name="name" placeholder="选填"></label>
+<div class="sub-label">性别</div>
+<div class="radio-group" id="genderGroup">
+<span class="radio-item checked" data-g="男" onclick="setGender(this)"><input type="radio" name="gender" value="男"><span>男</span></span>
+<span class="radio-item" data-g="女" onclick="setGender(this)"><input type="radio" name="gender" value="女"><span>女</span></span>
+</div>
+<label style="margin-top:8px">年龄 <input type="number" name="age" placeholder="岁"></label>
+<label>联系电话 <input type="tel" name="phone" placeholder="选填，便于医生联系"></label>
+<label style="margin-bottom:0">主诉（最主要的不舒服，必填）<textarea name="chief" placeholder="如：失眠两周，入睡困难"></textarea></label>
+</div>
+
+<div class="section">
+<div class="section-title">一、睡眠 · 精神</div>
+<div class="checkbox-group" id="sleep">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="入睡难"><span>入睡难</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="睡眠浅"><span>睡眠浅</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="易醒"><span>易醒</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="梦多"><span>梦多</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="恶梦"><span>恶梦</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="白天没精神"><span>白天没精神</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="不睡也喜欢躺着"><span>不睡也喜欢躺着</span></span>
+</div>
+<label>几点睡 <input type="text" name="sleepTime" placeholder="如：23:00"></label>
+<label>几点起 <input type="text" name="wakeTime" placeholder="如：06:30"></label>
+<label style="margin-bottom:0">定时醒（几点醒）<input type="text" name="wakeAt" placeholder="没有就留空"></label>
+</div>
+
+<div class="section">
+<div class="section-title">二、食欲 · 饮食</div>
+<div class="sub-label">饭前</div>
+<div class="checkbox-group" id="hunger">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="饭前饿"><span>饭前饿</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="饭前不饿"><span>不饿</span></span>
+</div>
+<div class="sub-label">饭后感觉</div>
+<div class="checkbox-group" id="aftermeal">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="饭后胃胀"><span>胃胀</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="打嗝"><span>打嗝</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="嗳气"><span>嗳气</span></span>
+</div>
+<div class="sub-label">反酸烧心（在什么时候）</div>
+<div class="checkbox-group" id="acid">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="弯腰时反酸"><span>弯腰时</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="起床时反酸"><span>起床时</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="晚上反酸"><span>晚上</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="饥饿时反酸"><span>饥饿时</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="吃饱时反酸"><span>吃饱时</span></span>
+</div>
+<div class="sub-label">冷热偏好</div>
+<div class="radio-group" id="coldhot">
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="coldhot" value="喜欢喝冷水"><span>喜欢冷水</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="coldhot" value="喜欢喝热水"><span>喜欢热水</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="coldhot" value="吃喝冷的不舒服"><span>吃冷的不舒服</span></span>
+</div>
+<label style="margin-top:8px">中午几碗饭 <input type="text" name="lunch" placeholder="如：1碗"></label>
+<label style="margin-bottom:0">晚上几碗饭 <input type="text" name="dinner" placeholder="如：1碗"></label>
+</div>
+
+<div class="section">
+<div class="section-title">三、大便</div>
+<label>几天几次 <input type="text" name="stoolFreq" placeholder="如：1天1次 / 2天1次"></label>
+<div class="sub-label">性状（可多选）</div>
+<div class="checkbox-group" id="stoolShape">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="硬球"><span>硬球</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="偏硬"><span>偏硬</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="前硬后溏"><span>前硬后溏</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="正常"><span>正常</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="偏软稀"><span>偏软稀</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="水样"><span>水样</span></span>
+</div>
+<div class="sub-label">异常（没有就不选）</div>
+<div class="checkbox-group" id="stoolAbn">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="大便黑色"><span>黑色</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="大便有血"><span>有血</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="大便有脓"><span>有脓</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="大便有粘液"><span>有粘液</span></span>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">四、小便</div>
+<label>白天几次 <input type="number" name="urineDay" placeholder="次"></label>
+<label>夜尿几次 <input type="number" name="urineNight" placeholder="次，没有填0"></label>
+<div class="sub-label">颜色</div>
+<div class="radio-group" id="urineColor">
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="urineColor" value="清淡黄"><span>清淡黄</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="urineColor" value="很黄"><span>很黄</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="urineColor" value="尿血"><span>尿血</span></span>
+</div>
+<div class="sub-label">其他（可多选）</div>
+<div class="checkbox-group" id="urineOther">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="小便浑浊"><span>浑浊</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="尿有豆腐渣样"><span>豆腐渣样</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="次数多量少"><span>次数多量少</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="排尿费力"><span>费力</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="尿急"><span>尿急</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="听到水声就想尿"><span>听水声就想尿</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="大笑咳嗽时遗尿"><span>大笑咳嗽遗尿</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="尿床"><span>尿床</span></span>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">五、口干 · 口苦</div>
+<div class="sub-label">口干</div>
+<div class="checkbox-group" id="dry">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="晚上口干"><span>晚上口干</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="起床后口干"><span>起床后口干</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="口干不想喝水"><span>不想喝水</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="喝水能解渴"><span>喝水能解渴</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="喝水不解渴"><span>喝水不解渴</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="喝水就吐"><span>喝水就吐</span></span>
+</div>
+<div class="sub-label">口苦</div>
+<div class="checkbox-group" id="bitter">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="起床时口苦"><span>起床时</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="晚上口苦"><span>晚上</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="经常口苦"><span>经常</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="紧张时口苦"><span>紧张时</span></span>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">六、寒热 · 汗出</div>
+<div class="sub-label">穿衣比身边人</div>
+<div class="radio-group" id="clothes">
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="clothes" value="穿得比别人多"><span>更多</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="clothes" value="穿得比别人少"><span>更少</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="clothes" value="和别人差不多"><span>差不多</span></span>
+</div>
+<div class="sub-label">汗出（可多选）</div>
+<div class="checkbox-group" id="sweat">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="不出汗"><span>不出汗</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="不易出汗"><span>不易出汗</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="容易出汗"><span>容易出汗</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="汗很多"><span>汗很多</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="阵发性身热汗出"><span>阵发身热汗出</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="盗汗"><span>盗汗</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="睡第一觉出汗"><span>睡第一觉出汗</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="只有头颈汗出"><span>只有头颈汗</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="半边身体出汗"><span>半边身出汗</span></span>
+</div>
+<div class="sub-label">手足</div>
+<div class="checkbox-group" id="limbs">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="手心热"><span>手心热</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="足心热"><span>足心热</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="手心出汗"><span>手心出汗</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="足心出汗"><span>足心出汗</span></span>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">七、头痛 · 头晕</div>
+<div class="sub-label">头痛</div>
+<div class="checkbox-group" id="headache">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="偶尔头痛"><span>偶尔</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="头痛轻微"><span>轻微</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="头痛严重"><span>严重</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="头痛欲裂"><span>欲裂</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="左侧痛"><span>左侧</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="右侧痛"><span>右侧</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="前额痛"><span>前额</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="后脑勺痛"><span>后脑勺</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="头顶痛"><span>头顶</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="眉棱骨痛"><span>眉棱骨</span></span>
+</div>
+<div class="sub-label">头晕</div>
+<div class="checkbox-group" id="dizzy">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="头晕"><span>头晕</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="动才头晕"><span>动才晕</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="睁眼头晕"><span>睁眼晕</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="晕车晕船"><span>晕车晕船</span></span>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">八、胸胁 · 咳喘 · 呕吐</div>
+<div class="sub-label">胸背</div>
+<div class="checkbox-group" id="chest">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="胸闷"><span>胸闷</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="前胸疼"><span>前胸疼</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="后背沉"><span>后背沉</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="后背怕冷"><span>后背怕冷</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="左胸疼"><span>左胸疼</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="右胸疼"><span>右胸疼</span></span>
+</div>
+<div class="sub-label">咳喘</div>
+<div class="checkbox-group" id="cough">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="咳嗽"><span>咳嗽</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="喘"><span>喘</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="遇冷加重"><span>遇冷加重</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="运动后加重"><span>运动后加重</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="晚上重"><span>晚上重</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="清稀痰"><span>清稀痰</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="黄痰"><span>黄痰</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="粘痰"><span>粘痰</span></span>
+</div>
+<div class="sub-label">呕吐</div>
+<div class="checkbox-group" id="vomit">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="干呕"><span>干呕</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="吐水"><span>吐水</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="吐食物"><span>吐食物</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="吐口水"><span>吐口水</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="吐血"><span>吐血</span></span>
+</div>
+</div>
+
+<div class="section hidden" id="menstruationSection">
+<div class="section-title">九、例假（女性填写）</div>
+<div class="sub-label">周期</div>
+<div class="radio-group" id="cycleType">
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="cycleType" value="准时"><span>准时</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="cycleType" value="提前"><span>提前</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="cycleType" value="延后1周以内"><span>延后1周内</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="cycleType" value="延后1周以上"><span>延后1周以上</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="cycleType" value="有时提前有时延后"><span>不准</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="cycleType" value="闭经1个月以上"><span>闭经1月以上</span></span>
+</div>
+<div class="sub-label">经血（可多选）</div>
+<div class="checkbox-group" id="mensBlood">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="痛经"><span>痛经</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="有血块"><span>有血块</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="量多"><span>量多</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="量少"><span>量少</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="色淡"><span>色淡</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="颜色正常"><span>颜色正常</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="色偏黑"><span>偏黑</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="色黑"><span>黑</span></span>
+</div>
+<label style="margin-bottom:0">末次月经时间 <input type="text" name="lastMens" placeholder="如：11月20日"></label>
+</div>
+
+<div class="section">
+<div class="section-title"><span id="ord10">十、</span>孔窍 · 皮肤 · 四肢</div>
+<div class="sub-label">孔窍上火</div>
+<div class="checkbox-group" id="orifice">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="口唇起泡"><span>口唇起泡</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="牙龈肿痛"><span>牙龈肿痛</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="牙龈出血"><span>牙龈出血</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="牙疼"><span>牙疼</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="鼻中生疮"><span>鼻中生疮</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="嘴角长疮"><span>嘴角长疮</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="鼻子干"><span>鼻子干</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="鼻子气热"><span>鼻子气热</span></span>
+</div>
+<div class="sub-label">皮肤</div>
+<div class="checkbox-group" id="skin">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="牛皮癣"><span>牛皮癣</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="过敏性皮炎"><span>过敏性皮炎</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="荨麻疹"><span>荨麻疹</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="粉刺"><span>粉刺</span></span>
+</div>
+<div class="sub-label">四肢</div>
+<div class="checkbox-group" id="legs">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="四肢不灵便"><span>不灵便</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="两腿无力"><span>两腿无力</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="偏瘫"><span>偏瘫</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="关节疼"><span>关节疼</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="关节肿大"><span>关节肿大</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="遇冷关节痛"><span>遇冷痛</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="阴天关节痛"><span>阴天痛</span></span>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">十一、浮肿 · 面色 · 贫血</div>
+<div class="sub-label">浮肿</div>
+<div class="checkbox-group" id="edema">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="脚踝以下肿"><span>脚踝以下</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="眼睑肿"><span>眼睑肿</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="早起手胀"><span>早起手胀</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="舌胖大"><span>舌胖大</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="舌有齿痕"><span>舌有齿痕</span></span>
+</div>
+<div class="sub-label">面色</div>
+<div class="checkbox-group" id="face">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="面色发黄"><span>黄</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="面色发青"><span>青</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="面色发白"><span>白</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="面色发黑"><span>黑</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="额头黑"><span>额头黑</span></span>
+</div>
+<div class="sub-label">贫血自查</div>
+<div class="checkbox-group" id="anemia">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="下眼睑颜色偏淡"><span>下眼睑偏淡</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="嘴唇色淡"><span>嘴唇色淡</span></span>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">十二、情绪 · 其他</div>
+<div class="checkbox-group" id="emotion">
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="心烦"><span>心烦</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="健忘"><span>健忘</span></span>
+<span class="checkbox-item" onclick="toggleCb(this)"><input type="checkbox" value="嗳气"><span>嗳气</span></span>
+</div>
+<div class="sub-label">健忘程度</div>
+<div class="radio-group" id="forget">
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="forget" value="轻微"><span>轻微</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="forget" value="明显"><span>明显</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="forget" value="转眼就忘"><span>转眼就忘</span></span>
+</div>
+<label style="margin-top:8px">体温 <input type="text" name="temp" placeholder="如：36.5℃，没有量就留空"></label>
+<div class="sub-label">血压（知道的填）</div>
+<div class="radio-group" id="bp">
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="bp" value="高血压"><span>高血压</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="bp" value="低血压"><span>低血压</span></span>
+<span class="radio-item" onclick="toggleRadio(this)"><input type="radio" name="bp" value="血压正常"><span>正常</span></span>
+</div>
+<label style="margin-top:8px">既往病史 <textarea name="history" placeholder="如：高血压、糖尿病、手术史、长期用药"></textarea></label>
+<label style="margin-bottom:0">其他补充 <textarea name="other" placeholder="以上没提到的不舒服，都写在这里"></textarea></label>
+</div>
+
+<div class="section">
+<div class="section-title">十三、舌象照片</div>
+<p class="tip">📷 请在自然光下拍舌面（不要开美颜、不要刚吃东西就拍）。照片存在你手机本地，<b>生成小结后请另外把原图发微信给医生</b>，原图比这里压缩过的更清楚。</p>
+<input type="file" accept="image/*" capture="camera" id="tonguePhoto" onchange="previewPhoto(event)" multiple>
+<div class="photo-preview" id="photoPreview"></div>
+</div>
+
+</form>
+
+<div id="summary"></div>
+
+<p class="foot">本表辅助中医辨证，不能替代面诊<br>如出现剧烈胸痛、持续高热、呕血黑便、意识不清，请立即就医</p>
+
+<div class="btn-group">
+<button class="btn btn-secondary" onclick="saveDraft()">💾 存草稿</button>
+<button class="btn btn-primary" onclick="generateSummary()">📋 生成问诊小结</button>
+</div>
+
+</div>
+
+<script>
+function toggleCb(el){el.classList.toggle('checked');var cb=el.querySelector('input');cb.checked=!cb.checked}
+function toggleRadio(el){var items=el.parentElement.querySelectorAll('.radio-item');items.forEach(function(i){i.classList.remove('checked');i.querySelector('input').checked=false});el.classList.add('checked');el.querySelector('input').checked=true}
+function setGender(el){var items=el.parentElement.querySelectorAll('.radio-item');items.forEach(function(i){i.classList.remove('checked');i.querySelector('input').checked=false});el.classList.add('checked');el.querySelector('input').checked=true;var sec=document.getElementById('menstruationSection');var n=document.getElementById('ord10');if(el.dataset.g==='男'){sec.classList.add('hidden');sec.querySelectorAll('input').forEach(function(i){i.checked=false});sec.querySelectorAll('.checkbox-item,.radio-item').forEach(function(i){i.classList.remove('checked')});n.firstChild.textContent='九、'}else{sec.classList.remove('hidden');n.firstChild.textContent='十、'}}
+function previewPhoto(e){var files=e.target.files;var p=document.getElementById('photoPreview');p.innerHTML='';for(var i=0;i<files.length;i++){var img=document.createElement('img');img.src=URL.createObjectURL(files[i]);p.appendChild(img)}}
+function gc(id){var items=document.querySelectorAll('#'+id+' input:checked');return Array.prototype.map.call(items,function(i){return i.value})}
+function rv(name){var e=document.querySelector('input[name="'+name+'"]:checked');return e?e.value:''}
+function fv(name){var e=document.querySelector('[name="'+name+'"]');return e?e.value.trim():''}
+function blk(title,arr){var s='';if(arr.length)s='【'+title+'】\n  '+arr.join('、')+'\n';return s}
+
+function generateSummary(){
+var form=document.getElementById('wzForm');
+var chief=fv('chief');
+if(!chief){alert('请先填写「主诉」，也就是最主要的不舒服');document.querySelector('[name="chief"]').focus();return}
+var d=new Date();
+var time=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2);
+var L=[];
+L.push('========== 中医问诊单 ==========');
+L.push('填写时间：'+time);
+L.push('姓名：'+(fv('name')||'未填')+'　性别：'+(rv('gender')||'未填')+'　年龄：'+(fv('age')||'未填')+'岁');
+if(fv('phone'))L.push('电话：'+fv('phone'));
+L.push('主诉：'+chief);
+L.push('');
+var a=[];
+var sl=gc('sleep');if(sl.length)a.push(sl.join('、'));
+if(fv('sleepTime'))a.push('入睡 '+fv('sleepTime'));
+if(fv('wakeTime'))a.push('起床 '+fv('wakeTime'));
+if(fv('wakeAt'))a.push('定时醒 '+fv('wakeAt'));
+L.push(blk('一 · 睡眠精神',a));
+a=[];
+var hg=gc('hunger');if(hg.length)a.push(hg.join('、'));
+if(fv('lunch'))a.push('中午'+fv('lunch'));
+if(fv('dinner'))a.push('晚上'+fv('dinner'));
+var am=gc('aftermeal');if(am.length)a.push(am.join('、'));
+var ac=gc('acid');if(ac.length)a.push('反酸：'+ac.join('、'));
+if(rv('coldhot'))a.push(rv('coldhot'));
+L.push(blk('二 · 食欲饮食',a));
+a=[];
+if(fv('stoolFreq'))a.push(fv('stoolFreq'));
+var ss=gc('stoolShape');if(ss.length)a.push(ss.join('、'));
+var sa=gc('stoolAbn');if(sa.length)a.push(sa.join('、'));
+L.push(blk('三 · 大便',a));
+a=[];
+if(fv('urineDay'))a.push('白天'+fv('urineDay')+'次');
+if(fv('urineNight'))a.push('夜尿'+fv('urineNight')+'次');
+if(rv('urineColor'))a.push(rv('urineColor'));
+var uo=gc('urineOther');if(uo.length)a.push(uo.join('、'));
+L.push(blk('四 · 小便',a));
+a=[];
+var dr=gc('dry');if(dr.length)a.push('口干：'+dr.join('、'));
+var bt=gc('bitter');if(bt.length)a.push('口苦：'+bt.join('、'));
+L.push(blk('五 · 口干口苦',a));
+a=[];
+if(rv('clothes'))a.push(rv('clothes'));
+var sw=gc('sweat');if(sw.length)a.push(sw.join('、'));
+var lb=gc('limbs');if(lb.length)a.push('手足：'+lb.join('、'));
+L.push(blk('六 · 寒热汗出',a));
+a=[];
+var hd=gc('headache');if(hd.length)a.push('头痛：'+hd.join('、'));
+var dz=gc('dizzy');if(dz.length)a.push('头晕：'+dz.join('、'));
+L.push(blk('七 · 头痛头晕',a));
+a=[];
+var ch=gc('chest');if(ch.length)a.push('胸背：'+ch.join('、'));
+var co=gc('cough');if(co.length)a.push('咳喘：'+co.join('、'));
+var vm=gc('vomit');if(vm.length)a.push('呕吐：'+vm.join('、'));
+L.push(blk('八 · 胸胁咳喘',a));
+if(rv('gender')!=='男'){a=[];if(rv('cycleType'))a.push(rv('cycleType'));var mb=gc('mensBlood');if(mb.length)a.push(mb.join('、'));if(fv('lastMens'))a.push('末次'+fv('lastMens'));L.push(blk('九 · 例假',a))}
+a=[];
+var orf=gc('orifice');if(orf.length)a.push('孔窍：'+orf.join('、'));
+var sk=gc('skin');if(sk.length)a.push('皮肤：'+sk.join('、'));
+var lg=gc('legs');if(lg.length)a.push('四肢：'+lg.join('、'));
+L.push(blk('十 · 孔窍皮肤四肢',a));
+a=[];
+var ed=gc('edema');if(ed.length)a.push('浮肿：'+ed.join('、'));
+var fc=gc('face');if(fc.length)a.push('面色：'+fc.join('、'));
+var an=gc('anemia');if(an.length)a.push(an.join('、'));
+L.push(blk('十一 · 浮肿面色',a));
+a=[];
+var em=gc('emotion');if(em.length)a.push(em.join('、'));
+if(rv('forget'))a.push('健忘程度：'+rv('forget'));
+if(fv('temp'))a.push('体温'+fv('temp'));
+if(rv('bp'))a.push('血压：'+rv('bp'));
+if(fv('history'))a.push('既往：'+fv('history'));
+if(fv('other'))a.push('其他：'+fv('other'));
+L.push(blk('十二 · 其他',a));
+L.push('舌象：见附图（原图另发）');
+L.push('==============================');
+var text=L.join('\n');
+window._st=text;
+var s=document.getElementById('summary');
+s.style.display='block';
+s.innerHTML='<h3 style="color:#8B4513;font-size:16px;margin-bottom:8px">问诊小结已生成，复制后发微信给医生</h3><div style="background:#f9f9f9;padding:12px;border-radius:6px;font-size:13px;line-height:1.7">'+text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')+'</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-primary" onclick="copySummary()">📋 复制</button><button class="btn btn-secondary" onclick="downloadTxt()">💾 存txt</button><button class="btn btn-secondary" onclick="shareSummary()">📤 分享</button></div>';
+s.scrollIntoView({behavior:'smooth',block:'start'});
+localStorage.removeItem('wzDraft')
+}
+
+function copySummary(){
+var t=window._st||'';
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){alert('已复制！回到微信，长按输入框粘贴发送')},function(){fallbackCopy(t)})}else{fallbackCopy(t)}
+}
+function fallbackCopy(t){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity=0;document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');alert('已复制！回到微信，长按输入框粘贴发送')}catch(e){alert('复制失败，请长按上方文字手动全选复制')}document.body.removeChild(ta)}
+function downloadTxt(){var b=new Blob([window._st||''],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='问诊单_'+(fv('name')||'患者')+'_'+(new Date().toISOString().slice(0,10))+'.txt';document.body.appendChild(a);a.click();document.body.removeChild(a)}
+function shareSummary(){var t=window._st||'';if(navigator.share){navigator.share({title:'中医问诊单',text:t}).catch(function(){})}else{alert('这个浏览器不支持直接分享，请用「复制」后到微信粘贴')}}
+
+function saveDraft(){
+var data={};
+document.querySelectorAll('#wzForm input,#wzForm textarea,#wzForm select').forEach(function(i){
+if(i.type==='checkbox'){if(!data[i.value+'_cb'])data[i.value+'_cb']=[];if(i.checked)data[i.value+'_cb'].push(i.closest('.checkbox-group')?i.closest('.checkbox-group').id:'x')}
+else if(i.type==='radio'){if(i.checked)data[i.name]=i.value}
+else if(i.type==='file'){}
+else{data[i.name]=i.value}});
+var g=document.querySelector('input[name="gender"]:checked');data._gender=g?g.value:'男';
+var m=document.querySelector('#menstruationSection input[type=checkbox]:checked');
+localStorage.setItem('wzDraft',JSON.stringify(data));
+alert('草稿已存到本机，下次打开自动恢复')
+}
+function loadDraft(){
+var raw=localStorage.getItem('wzDraft');if(!raw)return;
+var data;try{data=JSON.parse(raw)}catch(e){return}
+document.querySelectorAll('#wzForm input,#wzForm textarea,#wzForm select').forEach(function(i){
+if(i.type==='checkbox'){var g=i.closest('.checkbox-group');if(g&&data[g.id+'_cb']&&data[g.id+'_cb'].indexOf(i.value)>-1){i.checked=true;i.closest('.checkbox-item').classList.add('checked')}}
+else if(i.type==='radio'){if(data[i.name]===i.value){i.checked=true;var r=i.closest('.radio-item');if(r)r.classList.add('checked')}}
+else if(i.type!=='file'){if(data[i.name]!==undefined&&data[i.name]!=='')i.value=data[i.name]}});
+if(data._gender==='男'){document.querySelector('#genderGroup .radio-item').click()}else{document.querySelectorAll('#genderGroup .radio-item')[1].click()}
+}
+loadDraft();
+</script>
+</body>
+</html>
